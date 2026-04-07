@@ -1,0 +1,145 @@
+{# filters/templates/filters/base.html #}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Image Filter Calculator</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 { color: #333; margin-bottom: 10px; }
+        .nav {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        .nav a {
+            text-decoration: none;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            transition: transform 0.2s;
+        }
+        .nav a:hover { transform: translateY(-2px); background: #5a67d8; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: #555; }
+        select, input, button {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background: #5a67d8; }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f7f7f7;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+        .pixel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .calc-detail {
+            font-family: monospace;
+            background: #2d3748;
+            color: #68d391;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        @media (max-width: 768px) {
+            .container { padding: 20px; }
+            .nav { flex-direction: column; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Image Filter Calculator</h1>
+        <p>Calculate averaging and Gaussian filter outputs for image processing</p>
+        
+        <div class="nav">
+            <a href="{% url 'filters:index' %}">🏠 Home</a>
+            <a href="{% url 'filters:averaging' %}">📊 Averaging Filter</a>
+            <a href="{% url 'filters:gaussian' %}">🎲 Gaussian Filter</a>
+        </div>
+        
+        {% block content %}{% endblock %}
+    </div>
+    
+    <script>
+        function updatePixelForm() {
+            const kernelSize = document.getElementById('kernel_size')?.value;
+            const imageType = document.getElementById('image_type')?.value;
+            
+            if (kernelSize && imageType) {
+                fetch(`/generate-form/?kernel_size=${kernelSize}&image_type=${imageType}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        const container = document.getElementById('pixel-inputs');
+                        if (container) {
+                            container.innerHTML = generatePixelInputs(data.num_pixels, data.image_type);
+                        }
+                    });
+            }
+        }
+        
+        function generatePixelInputs(numPixels, imageType) {
+            let html = '<h3>Enter Pixel Values:</h3><div class="pixel-grid">';
+            for (let i = 0; i < numPixels; i++) {
+                const row = Math.floor(i / Math.sqrt(numPixels)) + 1;
+                const col = (i % Math.sqrt(numPixels)) + 1;
+                
+                if (imageType === 'rgb') {
+                    html += `
+                        <div>
+                            <label>P[${row}][${col}] (R,G,B):</label>
+                            <input type="text" name="pixel_${i}" placeholder="0,0,0" required>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div>
+                            <label>P[${row}][${col}]:</label>
+                            <input type="number" name="pixel_${i}" required>
+                        </div>
+                    `;
+                }
+            }
+            html += '</div>';
+            return html;
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
