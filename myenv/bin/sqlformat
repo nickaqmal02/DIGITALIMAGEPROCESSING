@@ -1,4 +1,4 @@
-#!/Users/user/DIP/myenv/bin/python
+#!/Users/apple/DIP/DIGITALIMAGEPROCESSING/myenv/bin/python3.14
 import sys
 from sqlparse.__main__ import main
 if __name__ == '__main__':

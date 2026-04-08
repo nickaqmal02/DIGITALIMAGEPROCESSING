@@ -1,4 +1,4 @@
-#!/Users/user/DIP/myenv/bin/python3
+#!/Users/apple/DIP/DIGITALIMAGEPROCESSING/myenv/bin/python3.14
 import sys
 from fontTools.subset import main
 if __name__ == '__main__':
